@@ -31,6 +31,16 @@ npm start
 
 Ouvrir [http://127.0.0.1:8080](http://127.0.0.1:8080) dans un navigateur compatible Web Audio.
 
+## Version unique pour Android
+
+Le fichier `garage-dj.html` est autonome : il contient tout le jeu, sans Git, npm ni serveur. Télécharge-le depuis GitHub puis ouvre-le avec Firefox sur Android.
+
+Pour le régénérer après une modification :
+
+```bash
+npm run build:standalone
+```
+
 ## Vérifications
 
 ```bash

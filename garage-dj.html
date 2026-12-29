@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <title>Garage DJ</title>
+    <style>
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: #0b1020;
+  color: #e5e7eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #1e293b, #0b1020 45%);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  border: 1px solid #475569;
+  border-radius: 0.65rem;
+  padding: 0.65rem 0.9rem;
+  background: #1e293b;
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: #f59e0b;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+button.active {
+  background: #f59e0b;
+  color: #111827;
+}
+
+input,
+select {
+  border: 1px solid #475569;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid #334155;
+  background: #0f172acc;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #f59e0b;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0.35rem;
+}
+
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+#play {
+  background: #059669;
+  border-color: #10b981;
+}
+
+#stop {
+  background: #b91c1c;
+  border-color: #ef4444;
+}
+
+main {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem) 2rem;
+}
+
+.panel {
+  padding: 1.25rem;
+  border: 1px solid #334155;
+  border-radius: 1rem;
+  background: #111827d9;
+  box-shadow: 0 12px 30px #00000033;
+}
+
+.panel > p {
+  color: #94a3b8;
+}
+
+.pads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.pad {
+  display: grid;
+  gap: 0.35rem;
+  min-height: 110px;
+  background: linear-gradient(145deg, #312e81, #1e293b);
+  border-color: #6366f1;
+  font-size: 1rem;
+}
+
+.pad strong {
+  color: #fde68a;
+  font-size: 1.15rem;
+}
+
+.sequencer {
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+.track {
+  min-width: 720px;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #334155;
+}
+
+.track:last-child {
+  border-bottom: 0;
+}
+
+.track-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+
+.track-header label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.small {
+  padding: 0.35rem 0.55rem;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(30px, 1fr));
+  gap: 4px;
+}
+
+.step {
+  min-width: 30px;
+  padding: 0.45rem 0.2rem;
+  background: #0f172a;
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.step.active {
+  background: #0891b2;
+  border-color: #22d3ee;
+  color: #ecfeff;
+}
+
+.step.current {
+  outline: 3px solid #fde68a;
+  outline-offset: 1px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.library,
+.progression {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.65rem;
+  padding: 0;
+  list-style: none;
+}
+
+.library li,
+.progression li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid #334155;
+  border-radius: 0.65rem;
+  background: #0f172a;
+}
+
+.library span,
+.progression span {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+.progression .unlocked {
+  border-color: #10b981;
+}
+
+.progression .locked {
+  opacity: 0.55;
+}
+
+.file-label {
+  align-content: end;
+}
+
+footer {
+  padding: 1rem clamp(1rem, 4vw, 3rem) 2rem;
+  color: #94a3b8;
+}
+
+footer.error {
+  color: #f87171;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    align-items: start;
+  }
+
+  .transport {
+    width: 100%;
+  }
+
+  .transport label {
+    flex: 1;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Garage DJ</p>
+        <h1>Crée ta musique libre</h1>
+        <p>Du garage au grand événement, sans compte et sans public.</p>
+      </div>
+      <div class="transport">
+        <label>BPM
+          <input id="bpm" type="number" min="60" max="180" value="120">
+        </label>
+        <label>Master
+          <input id="master" type="range" min="0" max="1" step="0.05" value="0.8">
+        </label>
+        <button id="play" type="button">▶ Play</button>
+        <button id="stop" type="button" disabled>■ Stop</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel">
+        <h2>Pads</h2>
+        <p>Joue les sons des pistes en direct.</p>
+        <div id="pads" class="pads"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Séquenceur / Loopstation</h2>
+        <p>Active 16 pas par piste, règle le BPM et mixe avec volume, mute et solo.</p>
+        <div id="sequencer" class="sequencer"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Créer un nouveau son</h2>
+        <p>Les sons personnalisés sont ajoutés à la bibliothèque et utilisables sur les pads et les pistes.</p>
+        <form id="sound-form" class="form-grid">
+          <label>Nom
+            <input name="name" required maxlength="40" placeholder="Mon lead">
+          </label>
+          <label>Forme d’onde
+            <select name="waveform">
+              <option value="sine">Sine</option>
+              <option value="square">Square</option>
+              <option value="sawtooth">Sawtooth</option>
+              <option value="triangle">Triangle</option>
+            </select>
+          </label>
+          <label>Fréquence (Hz)
+            <input name="frequency" type="number" min="20" max="2000" value="220" required>
+          </label>
+          <label>Durée (s)
+            <input name="duration" type="number" min="0.05" max="10" step="0.05" value="0.5" required>
+          </label>
+          <button type="submit">Créer le son</button>
+        </form>
+        <h3>Bibliothèque</h3>
+        <ul id="library" class="library"></ul>
+      </section>
+
+      <section class="panel">
+        <h2>Sets DJ et progression</h2>
+        <p>Sauvegarde tes créations localement, exporte-les ou importe un set JSON.</p>
+        <div class="form-grid">
+          <label>Nom du set
+            <input id="set-name" maxlength="60" placeholder="Mon set garage">
+          </label>
+          <button id="save-set" type="button">Sauvegarder le set</button>
+          <select id="set-select" aria-label="Sets sauvegardés"></select>
+          <button id="load-set" type="button">Charger le set</button>
+          <button id="export-set" type="button">Exporter JSON</button>
+          <label class="file-label">Importer JSON
+            <input id="import-file" type="file" accept="application/json,.json">
+          </label>
+        </div>
+        <h3>Progression locale</h3>
+        <ul id="progression" class="progression"></ul>
+      </section>
+    </main>
+
+    <footer id="status" role="status">Prêt à créer.</footer>
+    <script>
+const STEP_COUNT = 16;
+const TRACK_COUNT = 4;
+const WAVEFORMS = ['sine', 'square', 'sawtooth', 'triangle'];
+
+const DEFAULT_SOUNDS = [
+  { id: 'kick', name: 'Kick', kind: 'synth', waveform: 'sine', frequency: 120, duration: 0.35, pitchDrop: true },
+  { id: 'snare', name: 'Snare', kind: 'noise', duration: 0.2 },
+  { id: 'hihat', name: 'Hi-hat', kind: 'noise', duration: 0.08 },
+  { id: 'bass', name: 'Bass', kind: 'synth', waveform: 'sawtooth', frequency: 80, duration: 0.4 }
+];
+
+function demoSteps(...indices) {
+  return Array.from({ length: STEP_COUNT }, (_, index) => indices.includes(index));
+}
+
+function createDefaultState() {
+  return {
+    version: 1,
+    bpm: 120,
+    masterVolume: 0.8,
+    tracks: DEFAULT_SOUNDS.map((sound, index) => ({
+      soundId: sound.id,
+      volume: 0.8,
+      mute: false,
+      solo: false,
+      steps: index === 0
+        ? demoSteps(0, 4, 8, 12)
+        : index === 1
+          ? demoSteps(4, 12)
+          : index === 2
+            ? demoSteps(0, 2, 4, 6, 8, 10, 12, 14)
+            : demoSteps(0, 8)
+    })),
+    customSounds: []
+  };
+}
+
+function clamp(value, min, max, fallback = min) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(max, Math.max(min, number));
+}
+
+function getTrack(state, trackIndex) {
+  const track = state.tracks[trackIndex];
+  if (!track) throw new RangeError('Piste invalide.');
+  return track;
+}
+
+function toggleStep(state, trackIndex, stepIndex) {
+  const track = getTrack(state, trackIndex);
+  if (!Number.isInteger(stepIndex) || stepIndex < 0 || stepIndex >= STEP_COUNT) {
+    throw new RangeError('Pas de séquence invalide.');
+  }
+  track.steps[stepIndex] = !track.steps[stepIndex];
+  return state;
+}
+
+function setBpm(state, value) {
+  state.bpm = Math.round(clamp(value, 60, 180, state.bpm));
+  return state;
+}
+
+function setMasterVolume(state, value) {
+  state.masterVolume = clamp(value, 0, 1, state.masterVolume);
+  return state;
+}
+
+function setTrackVolume(state, trackIndex, value) {
+  getTrack(state, trackIndex).volume = clamp(value, 0, 1, 0.8);
+  return state;
+}
+
+function toggleMute(state, trackIndex) {
+  const track = getTrack(state, trackIndex);
+  track.mute = !track.mute;
+  return state;
+}
+
+function toggleSolo(state, trackIndex) {
+  const track = getTrack(state, trackIndex);
+  track.solo = !track.solo;
+  return state;
+}
+
+function isTrackAudible(state, trackIndex) {
+  const track = state.tracks[trackIndex];
+  if (!track) return false;
+  const hasSolo = state.tracks.some((item) => item.solo);
+  return !track.mute && (!hasSolo || track.solo);
+}
+
+function getAllSounds(state) {
+  return [...DEFAULT_SOUNDS, ...state.customSounds];
+}
+
+function findSound(state, soundId) {
+  return getAllSounds(state).find((sound) => sound.id === soundId) || DEFAULT_SOUNDS[0];
+}
+
+function makeCustomSound(input, id) {
+  const name = String(input?.name ?? '').trim();
+  if (!name) throw new Error('Le nom du son est obligatoire.');
+  if (name.length > 40) throw new Error('Le nom du son est trop long.');
+  if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(id)) {
+    throw new Error('Identifiant de son invalide.');
+  }
+  if (!WAVEFORMS.includes(input?.waveform)) throw new Error('Forme d’onde invalide.');
+  return {
+    id,
+    name,
+    kind: 'synth',
+    waveform: input.waveform,
+    frequency: Math.round(clamp(input.frequency, 20, 2000, 440)),
+    duration: Number(clamp(input.duration, 0.05, 10, 1).toFixed(2))
+  };
+}
+
+function addCustomSound(state, input, id = `custom-${state.customSounds.length + 1}`) {
+  const sound = makeCustomSound(input, id);
+  if (getAllSounds(state).some((item) => item.id === sound.id)) {
+    throw new Error('Cet identifiant de son existe déjà.');
+  }
+  state.customSounds.push(sound);
+  return sound;
+}
+
+function serializeSet(state) {
+  return JSON.stringify(state, null, 2);
+}
+
+function parseSet(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('Le fichier du set est invalide.');
+  }
+  if (!data || data.version !== 1 || !Array.isArray(data.tracks) || data.tracks.length !== TRACK_COUNT) {
+    throw new Error('Le set ne contient pas les pistes attendues.');
+  }
+  const state = createDefaultState();
+  state.bpm = Math.round(clamp(data.bpm, 60, 180, 120));
+  state.masterVolume = clamp(data.masterVolume, 0, 1, 0.8);
+  state.customSounds = Array.isArray(data.customSounds)
+    ? data.customSounds.map((sound, index) => makeCustomSound(sound, sound?.id || `imported-${index + 1}`))
+    : [];
+  const customIds = new Set(state.customSounds.map((sound) => sound.id));
+  if (customIds.size !== state.customSounds.length || state.customSounds.some((sound) => DEFAULT_SOUNDS.some((item) => item.id === sound.id))) {
+    throw new Error('Le set contient des sons en double.');
+  }
+  const soundIds = new Set(getAllSounds(state).map((sound) => sound.id));
+  state.tracks = data.tracks.map((track, index) => ({
+    soundId: soundIds.has(track?.soundId) ? track.soundId : DEFAULT_SOUNDS[index].id,
+    volume: clamp(track?.volume, 0, 1, 0.8),
+    mute: Boolean(track?.mute),
+    solo: Boolean(track?.solo),
+    steps: Array.from({ length: STEP_COUNT }, (_, stepIndex) => Boolean(track?.steps?.[stepIndex]))
+  }));
+  return state;
+}
+
+function getProgression(savedSetsCount) {
+  const count = Math.max(0, Math.floor(Number(savedSetsCount) || 0));
+  return [
+    { id: 'garage', name: 'Garage', required: 0, unlocked: true },
+    { id: 'soiree', name: 'Soirée locale', required: 1, unlocked: count >= 1 },
+    { id: 'grand-evenement', name: 'Grand événement', required: 3, unlocked: count >= 3 }
+  ];
+}
+
+
+
+function waveformSample(phase, waveform) {
+  const cycle = phase / (2 * Math.PI);
+  if (waveform === 'square') return Math.sin(phase) >= 0 ? 1 : -1;
+  if (waveform === 'sawtooth') return 2 * (cycle - Math.floor(cycle + 0.5));
+  if (waveform === 'triangle') return 2 * Math.abs(2 * (cycle - Math.floor(cycle + 0.5))) - 1;
+  return Math.sin(phase);
+}
+
+class AudioEngine {
+  constructor() {
+    this.context = null;
+    this.masterGain = null;
+    this.trackGains = [];
+    this.buffers = new Map();
+    this.state = null;
+    this.timer = null;
+    this.nextStepTime = 0;
+    this.currentStep = 0;
+    this.onStep = null;
+  }
+
+  async ensureContext() {
+    if (!this.context) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error('Web Audio n’est pas disponible.');
+      this.context = new AudioContextClass();
+      this.masterGain = this.context.createGain();
+      this.masterGain.connect(this.context.destination);
+      this.trackGains = Array.from({ length: TRACK_COUNT }, () => {
+        const gain = this.context.createGain();
+        gain.connect(this.masterGain);
+        return gain;
+      });
+    }
+    if (this.context.state === 'suspended') await this.context.resume();
+    if (this.state) this.setState(this.state);
+    return this.context;
+  }
+
+  setState(state) {
+    this.state = state;
+    if (!this.context) return;
+    this.masterGain.gain.setTargetAtTime(state.masterVolume, this.context.currentTime, 0.01);
+    state.tracks.forEach((track, index) => {
+      this.trackGains[index].gain.setTargetAtTime(track.volume, this.context.currentTime, 0.01);
+    });
+    getAllSounds(state).forEach((sound) => this.registerSound(sound));
+  }
+
+  registerSound(sound) {
+    if (!this.context || this.buffers.has(sound.id)) return;
+    this.buffers.set(sound.id, this.createBuffer(sound));
+  }
+
+  createBuffer(sound) {
+    const sampleRate = this.context.sampleRate;
+    const length = Math.max(1, Math.floor(sound.duration * sampleRate));
+    const buffer = this.context.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    let phase = 0;
+    for (let index = 0; index < length; index += 1) {
+      const time = index / sampleRate;
+      const progress = time / sound.duration;
+      const envelope = Math.min(1, time / 0.005) * Math.pow(1 - progress, 2);
+      let sample = 0;
+      if (sound.kind === 'noise') {
+        sample = (Math.random() * 2 - 1) * envelope;
+      } else {
+        const frequency = sound.pitchDrop
+          ? Math.max(20, sound.frequency * (1 - progress * 0.85))
+          : sound.frequency;
+        phase += (2 * Math.PI * frequency) / sampleRate;
+        sample = waveformSample(phase, sound.waveform) * envelope;
+      }
+      data[index] = sample * 0.8;
+    }
+    return buffer;
+  }
+
+  playSound(soundId, trackIndex = null, when = null) {
+    if (!this.context || !this.state) return;
+    const sound = findSound(this.state, soundId);
+    this.registerSound(sound);
+    const source = this.context.createBufferSource();
+    source.buffer = this.buffers.get(sound.id);
+    const destination = trackIndex === null ? this.masterGain : this.trackGains[trackIndex];
+    source.connect(destination || this.masterGain);
+    source.start(when ?? this.context.currentTime);
+  }
+
+  async playPad(trackIndex) {
+    await this.ensureContext();
+    this.playSound(this.state.tracks[trackIndex].soundId);
+  }
+
+  async start() {
+    await this.ensureContext();
+    if (this.timer) return;
+    this.currentStep = 0;
+    this.nextStepTime = this.context.currentTime + 0.05;
+    this.timer = setInterval(() => this.scheduler(), 25);
+  }
+
+  scheduler() {
+    if (!this.context || !this.state) return;
+    while (this.nextStepTime < this.context.currentTime + 0.1) {
+      this.scheduleStep(this.currentStep, this.nextStepTime);
+      this.nextStepTime += 60 / this.state.bpm / 4;
+      this.currentStep = (this.currentStep + 1) % STEP_COUNT;
+    }
+  }
+
+  scheduleStep(step, time) {
+    this.state.tracks.forEach((track, index) => {
+      if (track.steps[step] && isTrackAudible(this.state, index)) {
+        this.playSound(track.soundId, index, time);
+      }
+    });
+    if (this.onStep) this.onStep(step);
+  }
+
+  stop() {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    if (this.onStep) this.onStep(-1);
+  }
+}
+
+
+
+
+const CURRENT_KEY = 'garage-dj-current-v1';
+const SETS_KEY = 'garage-dj-sets-v1';
+
+const elements = {
+  bpm: document.querySelector('#bpm'),
+  master: document.querySelector('#master'),
+  play: document.querySelector('#play'),
+  stop: document.querySelector('#stop'),
+  pads: document.querySelector('#pads'),
+  sequencer: document.querySelector('#sequencer'),
+  soundForm: document.querySelector('#sound-form'),
+  library: document.querySelector('#library'),
+  setName: document.querySelector('#set-name'),
+  setSelect: document.querySelector('#set-select'),
+  saveSet: document.querySelector('#save-set'),
+  loadSet: document.querySelector('#load-set'),
+  exportSet: document.querySelector('#export-set'),
+  importFile: document.querySelector('#import-file'),
+  progression: document.querySelector('#progression'),
+  status: document.querySelector('#status')
+};
+
+function loadCurrent() {
+  try {
+    const saved = localStorage.getItem(CURRENT_KEY);
+    return saved ? parseSet(saved) : createDefaultState();
+  } catch {
+    return createDefaultState();
+  }
+}
+
+function loadSavedSets() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETS_KEY) || '{}');
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+let state = loadCurrent();
+let savedSets = loadSavedSets();
+let playing = false;
+const audioEngine = new AudioEngine();
+audioEngine.setState(state);
+audioEngine.onStep = highlightStep;
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[character]);
+}
+
+function saveCurrent() {
+  try {
+    localStorage.setItem(CURRENT_KEY, serializeSet(state));
+  } catch {
+    return;
+  }
+}
+
+function persistSavedSets() {
+  localStorage.setItem(SETS_KEY, JSON.stringify(savedSets));
+}
+
+function setStatus(message, isError = false) {
+  elements.status.textContent = message;
+  elements.status.classList.toggle('error', isError);
+}
+
+function soundOptions(selectedId) {
+  return getAllSounds(state).map((sound) => (
+    `<option value="${escapeHtml(sound.id)}" ${sound.id === selectedId ? 'selected' : ''}>${escapeHtml(sound.name)}</option>`
+  )).join('');
+}
+
+function renderSequencer() {
+  elements.sequencer.innerHTML = state.tracks.map((track, trackIndex) => `
+    <div class="track">
+      <div class="track-header">
+        <strong>Piste ${trackIndex + 1}</strong>
+        <select data-sound-track="${trackIndex}" aria-label="Son de la piste ${trackIndex + 1}">
+          ${soundOptions(track.soundId)}
+        </select>
+        <label>Vol
+          <input type="range" min="0" max="1" step="0.05" value="${track.volume}" data-volume-track="${trackIndex}">
+        </label>
+        <button type="button" class="small ${track.mute ? 'active' : ''}" data-mute="${trackIndex}">M</button>
+        <button type="button" class="small ${track.solo ? 'active' : ''}" data-solo="${trackIndex}">S</button>
+      </div>
+      <div class="steps">
+        ${track.steps.map((active, stepIndex) => `
+          <button type="button" class="step ${active ? 'active' : ''}" data-track="${trackIndex}" data-step="${stepIndex}" aria-label="Piste ${trackIndex + 1}, pas ${stepIndex + 1}">
+            ${stepIndex + 1}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderPads() {
+  elements.pads.innerHTML = state.tracks.map((track, index) => `
+    <button type="button" class="pad" data-pad="${index}">
+      <span>Pad ${index + 1}</span>
+      <strong>${escapeHtml(findSound(state, track.soundId).name)}</strong>
+    </button>
+  `).join('');
+}
+
+function renderLibrary() {
+  elements.library.innerHTML = getAllSounds(state).map((sound) => `
+    <li>
+      <strong>${escapeHtml(sound.name)}</strong>
+      <span>${sound.kind === 'noise' ? 'Noise' : `${escapeHtml(sound.waveform)} · ${sound.frequency} Hz · ${sound.duration} s`}</span>
+    </li>
+  `).join('');
+}
+
+function renderProgression() {
+  elements.progression.innerHTML = getProgression(Object.keys(savedSets).length).map((step) => `
+    <li class="${step.unlocked ? 'unlocked' : 'locked'}">
+      <strong>${escapeHtml(step.name)}</strong>
+      <span>${step.unlocked ? 'Disponible' : `${step.required} set(s) sauvegardé(s)`}</span>
+    </li>
+  `).join('');
+}
+
+function renderSavedSets() {
+  const names = Object.keys(savedSets);
+  elements.setSelect.innerHTML = names.length
+    ? names.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')
+    : '<option value="">Aucun set sauvegardé</option>';
+}
+
+function renderControls() {
+  elements.bpm.value = state.bpm;
+  elements.master.value = state.masterVolume;
+}
+
+function renderAll() {
+  renderControls();
+  renderSequencer();
+  renderPads();
+  renderLibrary();
+  renderProgression();
+  renderSavedSets();
+}
+
+function highlightStep(step) {
+  document.querySelectorAll('.step').forEach((button) => {
+    button.classList.toggle('current', Number(button.dataset.step) === step);
+  });
+}
+
+function updateTransport() {
+  elements.play.disabled = playing;
+  elements.stop.disabled = !playing;
+  elements.play.textContent = playing ? 'Lecture…' : '▶ Play';
+}
+
+elements.sequencer.addEventListener('click', (event) => {
+  const stepButton = event.target.closest('button[data-track][data-step]');
+  if (stepButton) {
+    toggleStep(state, Number(stepButton.dataset.track), Number(stepButton.dataset.step));
+    audioEngine.setState(state);
+    saveCurrent();
+    renderSequencer();
+    return;
+  }
+  const muteButton = event.target.closest('button[data-mute]');
+  if (muteButton) {
+    toggleMute(state, Number(muteButton.dataset.mute));
+    audioEngine.setState(state);
+    saveCurrent();
+    renderSequencer();
+    return;
+  }
+  const soloButton = event.target.closest('button[data-solo]');
+  if (soloButton) {
+    toggleSolo(state, Number(soloButton.dataset.solo));
+    audioEngine.setState(state);
+    saveCurrent();
+    renderSequencer();
+  }
+});
+
+elements.sequencer.addEventListener('change', (event) => {
+  const select = event.target.closest('select[data-sound-track]');
+  if (!select) return;
+  state.tracks[Number(select.dataset.soundTrack)].soundId = select.value;
+  audioEngine.setState(state);
+  saveCurrent();
+  renderPads();
+});
+
+elements.sequencer.addEventListener('input', (event) => {
+  const volume = event.target.closest('input[data-volume-track]');
+  if (!volume) return;
+  setTrackVolume(state, Number(volume.dataset.volumeTrack), volume.value);
+  audioEngine.setState(state);
+  saveCurrent();
+});
+
+elements.pads.addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-pad]');
+  if (!button) return;
+  try {
+    await audioEngine.playPad(Number(button.dataset.pad));
+  } catch (error) {
+    setStatus(error.message, true);
+  }
+});
+
+elements.bpm.addEventListener('input', () => {
+  setBpm(state, elements.bpm.value);
+  audioEngine.setState(state);
+  saveCurrent();
+});
+
+elements.master.addEventListener('input', () => {
+  setMasterVolume(state, elements.master.value);
+  audioEngine.setState(state);
+  saveCurrent();
+});
+
+elements.play.addEventListener('click', async () => {
+  try {
+    await audioEngine.start();
+    playing = true;
+    updateTransport();
+    setStatus('Lecture du loop en cours.');
+  } catch (error) {
+    setStatus(error.message, true);
+  }
+});
+
+elements.stop.addEventListener('click', () => {
+  audioEngine.stop();
+  playing = false;
+  updateTransport();
+  setStatus('Lecture arrêtée.');
+});
+
+elements.soundForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  try {
+    const sound = addCustomSound(state, Object.fromEntries(new FormData(elements.soundForm)), `custom-${Date.now()}`);
+    audioEngine.setState(state);
+    saveCurrent();
+    elements.soundForm.reset();
+    renderAll();
+    setStatus(`Son « ${sound.name} » ajouté à la bibliothèque.`);
+  } catch (error) {
+    setStatus(error.message, true);
+  }
+});
+
+elements.saveSet.addEventListener('click', () => {
+  const name = elements.setName.value.trim() || `Set ${Object.keys(savedSets).length + 1}`;
+  savedSets[name] = serializeSet(state);
+  try {
+    persistSavedSets();
+  } catch {
+    setStatus('Sauvegarde locale impossible.', true);
+    return;
+  }
+  renderSavedSets();
+  renderProgression();
+  setStatus(`Set « ${name} » sauvegardé.`);
+});
+
+elements.loadSet.addEventListener('click', () => {
+  const name = elements.setSelect.value;
+  if (!name) return;
+  try {
+    state = parseSet(savedSets[name]);
+    audioEngine.setState(state);
+    saveCurrent();
+    renderAll();
+    setStatus(`Set « ${name} » chargé.`);
+  } catch (error) {
+    setStatus(error.message, true);
+  }
+});
+
+elements.exportSet.addEventListener('click', () => {
+  const blob = new Blob([serializeSet(state)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const name = (elements.setName.value.trim() || 'garage-dj-set').replace(/[^a-zA-Z0-9_-]/g, '-');
+  link.href = url;
+  link.download = `${name}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  setStatus('Set exporté en JSON.');
+});
+
+elements.importFile.addEventListener('change', async (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    const imported = parseSet(await file.text());
+    const name = elements.setName.value.trim() || file.name.replace(/\.json$/i, '');
+    savedSets[name] = serializeSet(imported);
+    persistSavedSets();
+    state = imported;
+    audioEngine.setState(state);
+    saveCurrent();
+    renderAll();
+    setStatus(`Set « ${name} » importé.`);
+  } catch (error) {
+    setStatus(error.message, true);
+  } finally {
+    event.target.value = '';
+  }
+});
+
+renderAll();
+updateTransport();
+
+</script>
+  </body>
+</html>
