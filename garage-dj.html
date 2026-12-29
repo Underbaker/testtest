@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#312e81">
+    <title>Garage DJ pour enfants</title>
+    <style>
+:root {
+  font-family: "Comic Sans MS", "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+  color: #ffffff;
+  background: #171331;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at top, #4c1d95, #171331 65%);
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.game {
+  width: min(100%, 520px);
+  padding: 16px;
+}
+
+.game-header {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.logo {
+  font-size: 52px;
+  line-height: 1;
+}
+
+h1 {
+  margin: 4px 0 10px;
+  font-size: clamp(2rem, 8vw, 3rem);
+  color: #fde68a;
+  text-shadow: 0 4px 0 #7c2d12;
+}
+
+.lights {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.lights span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 16px #fbbf24;
+  animation: blink 1.2s infinite alternate;
+}
+
+.lights span:nth-child(2) {
+  background: #22d3ee;
+  animation-delay: 0.2s;
+}
+
+.lights span:nth-child(3) {
+  background: #f472b6;
+  animation-delay: 0.4s;
+}
+
+.lights span:nth-child(4) {
+  background: #4ade80;
+  animation-delay: 0.6s;
+}
+
+.lights span:nth-child(5) {
+  background: #a78bfa;
+  animation-delay: 0.8s;
+}
+
+.dj-table {
+  padding: 16px;
+  border: 4px solid #f59e0b;
+  border-radius: 32px;
+  background: #1f2937;
+  box-shadow: 0 18px 0 #0f172a, 0 24px 40px #00000066;
+}
+
+.pads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pad {
+  position: relative;
+  min-height: clamp(150px, 40vw, 205px);
+  overflow: hidden;
+  border: 4px solid #ffffff55;
+  border-radius: 28px;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: inset 0 -10px 0 #00000033, 0 8px 0 #00000055;
+  transition: transform 100ms ease, filter 100ms ease;
+  user-select: none;
+}
+
+.pad-0 {
+  background: linear-gradient(145deg, #fb923c, #dc2626);
+}
+
+.pad-1 {
+  background: linear-gradient(145deg, #a78bfa, #6d28d9);
+}
+
+.pad-2 {
+  background: linear-gradient(145deg, #22d3ee, #0891b2);
+}
+
+.pad-3 {
+  background: linear-gradient(145deg, #4ade80, #15803d);
+}
+
+.pad-emoji {
+  display: block;
+  font-size: clamp(52px, 15vw, 76px);
+  line-height: 1.1;
+  filter: drop-shadow(0 4px 0 #00000044);
+}
+
+.pad-name {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(1rem, 4vw, 1.25rem);
+  font-weight: 900;
+  text-shadow: 0 2px 0 #00000066;
+}
+
+.pad.pressed,
+.pad.playing {
+  transform: scale(0.92);
+  filter: brightness(1.4);
+}
+
+.note {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  color: #fef08a;
+  font-size: 36px;
+  font-weight: 900;
+  pointer-events: none;
+  animation: float-up 450ms ease-out forwards;
+}
+
+.auto-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 16px;
+  border: 4px solid #fde68a;
+  border-radius: 999px;
+  background: #facc15;
+  color: #1f2937;
+  font-size: 1.5rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 7px 0 #a16207;
+}
+
+.auto-button.active {
+  background: #f87171;
+  color: #ffffff;
+  border-color: #fecaca;
+}
+
+.auto-icon {
+  font-size: 2rem;
+}
+
+.hint {
+  margin: 20px 0 0;
+  text-align: center;
+  color: #c4b5fd;
+  font-size: 1rem;
+}
+
+@keyframes float-up {
+  from {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -90px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes blink {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <main class="game">
+      <header class="game-header">
+        <div class="logo" aria-hidden="true">🎧</div>
+        <h1>Garage DJ</h1>
+        <div class="lights" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </header>
+      <section class="dj-table" aria-label="Table de DJ pour enfants">
+        <div id="pads" class="pads"></div>
+        <button id="auto" class="auto-button" type="button" aria-pressed="false">
+          <span class="auto-icon" aria-hidden="true">🤖</span>
+          <span>Démo</span>
+        </button>
+      </section>
+      <p class="hint">Touche les pads ou lance la démo !</p>
+    </main>
+    <script>
+const STEP_COUNT = 16;
+const TRACK_COUNT = 4;
+const WAVEFORMS = ['sine', 'square', 'sawtooth', 'triangle'];
+
+const DEFAULT_SOUNDS = [
+  { id: 'kick', name: 'Kick', kind: 'synth', waveform: 'sine', frequency: 120, duration: 0.35, pitchDrop: true },
+  { id: 'snare', name: 'Snare', kind: 'noise', duration: 0.2 },
+  { id: 'hihat', name: 'Hi-hat', kind: 'noise', duration: 0.08 },
+  { id: 'bass', name: 'Bass', kind: 'synth', waveform: 'sawtooth', frequency: 80, duration: 0.4 }
+];
+
+function demoSteps(...indices) {
+  return Array.from({ length: STEP_COUNT }, (_, index) => indices.includes(index));
+}
+
+function createDefaultState() {
+  return {
+    version: 1,
+    bpm: 120,
+    masterVolume: 0.8,
+    tracks: DEFAULT_SOUNDS.map((sound, index) => ({
+      soundId: sound.id,
+      volume: 0.8,
+      mute: false,
+      solo: false,
+      steps: index === 0
+        ? demoSteps(0, 4, 8, 12)
+        : index === 1
+          ? demoSteps(4, 12)
+          : index === 2
+            ? demoSteps(0, 2, 4, 6, 8, 10, 12, 14)
+            : demoSteps(0, 8)
+    })),
+    customSounds: []
+  };
+}
+
+function clamp(value, min, max, fallback = min) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(max, Math.max(min, number));
+}
+
+function getTrack(state, trackIndex) {
+  const track = state.tracks[trackIndex];
+  if (!track) throw new RangeError('Piste invalide.');
+  return track;
+}
+
+function toggleStep(state, trackIndex, stepIndex) {
+  const track = getTrack(state, trackIndex);
+  if (!Number.isInteger(stepIndex) || stepIndex < 0 || stepIndex >= STEP_COUNT) {
+    throw new RangeError('Pas de séquence invalide.');
+  }
+  track.steps[stepIndex] = !track.steps[stepIndex];
+  return state;
+}
+
+function setBpm(state, value) {
+  state.bpm = Math.round(clamp(value, 60, 180, state.bpm));
+  return state;
+}
+
+function setMasterVolume(state, value) {
+  state.masterVolume = clamp(value, 0, 1, state.masterVolume);
+  return state;
+}
+
+function setTrackVolume(state, trackIndex, value) {
+  getTrack(state, trackIndex).volume = clamp(value, 0, 1, 0.8);
+  return state;
+}
+
+function toggleMute(state, trackIndex) {
+  const track = getTrack(state, trackIndex);
+  track.mute = !track.mute;
+  return state;
+}
+
+function toggleSolo(state, trackIndex) {
+  const track = getTrack(state, trackIndex);
+  track.solo = !track.solo;
+  return state;
+}
+
+function isTrackAudible(state, trackIndex) {
+  const track = state.tracks[trackIndex];
+  if (!track) return false;
+  const hasSolo = state.tracks.some((item) => item.solo);
+  return !track.mute && (!hasSolo || track.solo);
+}
+
+function getAllSounds(state) {
+  return [...DEFAULT_SOUNDS, ...state.customSounds];
+}
+
+function findSound(state, soundId) {
+  return getAllSounds(state).find((sound) => sound.id === soundId) || DEFAULT_SOUNDS[0];
+}
+
+function makeCustomSound(input, id) {
+  const name = String(input?.name ?? '').trim();
+  if (!name) throw new Error('Le nom du son est obligatoire.');
+  if (name.length > 40) throw new Error('Le nom du son est trop long.');
+  if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(id)) {
+    throw new Error('Identifiant de son invalide.');
+  }
+  if (!WAVEFORMS.includes(input?.waveform)) throw new Error('Forme d’onde invalide.');
+  return {
+    id,
+    name,
+    kind: 'synth',
+    waveform: input.waveform,
+    frequency: Math.round(clamp(input.frequency, 20, 2000, 440)),
+    duration: Number(clamp(input.duration, 0.05, 10, 1).toFixed(2))
+  };
+}
+
+function addCustomSound(state, input, id = `custom-${state.customSounds.length + 1}`) {
+  const sound = makeCustomSound(input, id);
+  if (getAllSounds(state).some((item) => item.id === sound.id)) {
+    throw new Error('Cet identifiant de son existe déjà.');
+  }
+  state.customSounds.push(sound);
+  return sound;
+}
+
+function serializeSet(state) {
+  return JSON.stringify(state, null, 2);
+}
+
+function parseSet(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('Le fichier du set est invalide.');
+  }
+  if (!data || data.version !== 1 || !Array.isArray(data.tracks) || data.tracks.length !== TRACK_COUNT) {
+    throw new Error('Le set ne contient pas les pistes attendues.');
+  }
+  const state = createDefaultState();
+  state.bpm = Math.round(clamp(data.bpm, 60, 180, 120));
+  state.masterVolume = clamp(data.masterVolume, 0, 1, 0.8);
+  state.customSounds = Array.isArray(data.customSounds)
+    ? data.customSounds.map((sound, index) => makeCustomSound(sound, sound?.id || `imported-${index + 1}`))
+    : [];
+  const customIds = new Set(state.customSounds.map((sound) => sound.id));
+  if (customIds.size !== state.customSounds.length || state.customSounds.some((sound) => DEFAULT_SOUNDS.some((item) => item.id === sound.id))) {
+    throw new Error('Le set contient des sons en double.');
+  }
+  const soundIds = new Set(getAllSounds(state).map((sound) => sound.id));
+  state.tracks = data.tracks.map((track, index) => ({
+    soundId: soundIds.has(track?.soundId) ? track.soundId : DEFAULT_SOUNDS[index].id,
+    volume: clamp(track?.volume, 0, 1, 0.8),
+    mute: Boolean(track?.mute),
+    solo: Boolean(track?.solo),
+    steps: Array.from({ length: STEP_COUNT }, (_, stepIndex) => Boolean(track?.steps?.[stepIndex]))
+  }));
+  return state;
+}
+
+function getProgression(savedSetsCount) {
+  const count = Math.max(0, Math.floor(Number(savedSetsCount) || 0));
+  return [
+    { id: 'garage', name: 'Garage', required: 0, unlocked: true },
+    { id: 'soiree', name: 'Soirée locale', required: 1, unlocked: count >= 1 },
+    { id: 'grand-evenement', name: 'Grand événement', required: 3, unlocked: count >= 3 }
+  ];
+}
+
+
+
+function waveformSample(phase, waveform) {
+  const cycle = phase / (2 * Math.PI);
+  if (waveform === 'square') return Math.sin(phase) >= 0 ? 1 : -1;
+  if (waveform === 'sawtooth') return 2 * (cycle - Math.floor(cycle + 0.5));
+  if (waveform === 'triangle') return 2 * Math.abs(2 * (cycle - Math.floor(cycle + 0.5))) - 1;
+  return Math.sin(phase);
+}
+
+class AudioEngine {
+  constructor() {
+    this.context = null;
+    this.masterGain = null;
+    this.trackGains = [];
+    this.buffers = new Map();
+    this.state = null;
+    this.timer = null;
+    this.nextStepTime = 0;
+    this.currentStep = 0;
+    this.onStep = null;
+  }
+
+  async ensureContext() {
+    if (!this.context) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error('Web Audio n’est pas disponible.');
+      this.context = new AudioContextClass();
+      this.masterGain = this.context.createGain();
+      this.masterGain.connect(this.context.destination);
+      this.trackGains = Array.from({ length: TRACK_COUNT }, () => {
+        const gain = this.context.createGain();
+        gain.connect(this.masterGain);
+        return gain;
+      });
+    }
+    if (this.context.state === 'suspended') await this.context.resume();
+    if (this.state) this.setState(this.state);
+    return this.context;
+  }
+
+  setState(state) {
+    this.state = state;
+    if (!this.context) return;
+    this.masterGain.gain.setTargetAtTime(state.masterVolume, this.context.currentTime, 0.01);
+    state.tracks.forEach((track, index) => {
+      this.trackGains[index].gain.setTargetAtTime(track.volume, this.context.currentTime, 0.01);
+    });
+    getAllSounds(state).forEach((sound) => this.registerSound(sound));
+  }
+
+  registerSound(sound) {
+    if (!this.context || this.buffers.has(sound.id)) return;
+    this.buffers.set(sound.id, this.createBuffer(sound));
+  }
+
+  createBuffer(sound) {
+    const sampleRate = this.context.sampleRate;
+    const length = Math.max(1, Math.floor(sound.duration * sampleRate));
+    const buffer = this.context.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    let phase = 0;
+    for (let index = 0; index < length; index += 1) {
+      const time = index / sampleRate;
+      const progress = time / sound.duration;
+      const envelope = Math.min(1, time / 0.005) * Math.pow(1 - progress, 2);
+      let sample = 0;
+      if (sound.kind === 'noise') {
+        sample = (Math.random() * 2 - 1) * envelope;
+      } else {
+        const frequency = sound.pitchDrop
+          ? Math.max(20, sound.frequency * (1 - progress * 0.85))
+          : sound.frequency;
+        phase += (2 * Math.PI * frequency) / sampleRate;
+        sample = waveformSample(phase, sound.waveform) * envelope;
+      }
+      data[index] = sample * 0.8;
+    }
+    return buffer;
+  }
+
+  playSound(soundId, trackIndex = null, when = null) {
+    if (!this.context || !this.state) return;
+    const sound = findSound(this.state, soundId);
+    this.registerSound(sound);
+    const source = this.context.createBufferSource();
+    source.buffer = this.buffers.get(sound.id);
+    const destination = trackIndex === null ? this.masterGain : this.trackGains[trackIndex];
+    source.connect(destination || this.masterGain);
+    source.start(when ?? this.context.currentTime);
+  }
+
+  async playPad(trackIndex) {
+    await this.ensureContext();
+    this.playSound(this.state.tracks[trackIndex].soundId);
+  }
+
+  async start() {
+    await this.ensureContext();
+    if (this.timer) return;
+    this.currentStep = 0;
+    this.nextStepTime = this.context.currentTime + 0.05;
+    this.timer = setInterval(() => this.scheduler(), 25);
+  }
+
+  scheduler() {
+    if (!this.context || !this.state) return;
+    while (this.nextStepTime < this.context.currentTime + 0.1) {
+      this.scheduleStep(this.currentStep, this.nextStepTime);
+      this.nextStepTime += 60 / this.state.bpm / 4;
+      this.currentStep = (this.currentStep + 1) % STEP_COUNT;
+    }
+  }
+
+  scheduleStep(step, time) {
+    this.state.tracks.forEach((track, index) => {
+      if (track.steps[step] && isTrackAudible(this.state, index)) {
+        this.playSound(track.soundId, index, time);
+      }
+    });
+    if (this.onStep) this.onStep(step);
+  }
+
+  stop() {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    if (this.onStep) this.onStep(-1);
+  }
+}
+
+
+
+
+const padsElement = document.querySelector('#pads');
+const autoButton = document.querySelector('#auto');
+const state = createDefaultState();
+const audioEngine = new AudioEngine();
+const padContent = [
+  { emoji: '🛢️', label: 'Gros tambour' },
+  { emoji: '👏', label: 'Claquement' },
+  { emoji: '✨', label: 'Cymbale' },
+  { emoji: '🎸', label: 'Basse' }
+];
+let autoPlaying = false;
+
+audioEngine.setState(state);
+audioEngine.onStep = highlightPads;
+
+function renderPads() {
+  padsElement.innerHTML = state.tracks.map((track, index) => `
+    <button type="button" class="pad pad-${index}" data-pad="${index}" aria-label="${padContent[index].label}">
+      <span class="pad-emoji" aria-hidden="true">${padContent[index].emoji}</span>
+      <span class="pad-name">${padContent[index].label}</span>
+    </button>
+  `).join('');
+}
+
+function animatePad(index) {
+  const pad = padsElement.querySelector(`[data-pad="${index}"]`);
+  if (!pad) return;
+  pad.classList.remove('pressed');
+  void pad.offsetWidth;
+  pad.classList.add('pressed');
+  const note = document.createElement('span');
+  note.className = 'note';
+  note.textContent = '♪';
+  note.setAttribute('aria-hidden', 'true');
+  pad.appendChild(note);
+  setTimeout(() => {
+    pad.classList.remove('pressed');
+    note.remove();
+  }, 450);
+}
+
+function highlightPads(step) {
+  padsElement.querySelectorAll('.pad').forEach((pad) => pad.classList.remove('playing'));
+  if (step < 0) return;
+  state.tracks.forEach((track, index) => {
+    if (!track.steps[step] || !isTrackAudible(state, index)) return;
+    const pad = padsElement.querySelector(`[data-pad="${index}"]`);
+    if (!pad) return;
+    pad.classList.add('playing');
+    setTimeout(() => pad.classList.remove('playing'), 160);
+  });
+}
+
+function updateAutoButton() {
+  autoButton.classList.toggle('active', autoPlaying);
+  autoButton.setAttribute('aria-pressed', String(autoPlaying));
+  autoButton.querySelector('.auto-icon').textContent = autoPlaying ? '⏹' : '🤖';
+}
+
+padsElement.addEventListener('click', async (event) => {
+  const pad = event.target.closest('button[data-pad]');
+  if (!pad) return;
+  const index = Number(pad.dataset.pad);
+  animatePad(index);
+  try {
+    await audioEngine.playPad(index);
+  } catch (error) {
+    console.error(error);
+  }
+});
+
+autoButton.addEventListener('click', async () => {
+  try {
+    if (autoPlaying) {
+      audioEngine.stop();
+      autoPlaying = false;
+    } else {
+      await audioEngine.start();
+      autoPlaying = true;
+    }
+  } catch (error) {
+    console.error(error);
+  }
+  updateAutoButton();
+});
+
+renderPads();
+updateAutoButton();
+
+</script>
+  </body>
+</html>

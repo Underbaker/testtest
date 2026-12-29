@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#312e81">
+    <title>Garage DJ pour enfants</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="game">
+      <header class="game-header">
+        <div class="logo" aria-hidden="true">🎧</div>
+        <h1>Garage DJ</h1>
+        <div class="lights" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </header>
+      <section class="dj-table" aria-label="Table de DJ pour enfants">
+        <div id="pads" class="pads"></div>
+        <button id="auto" class="auto-button" type="button" aria-pressed="false">
+          <span class="auto-icon" aria-hidden="true">🤖</span>
+          <span>Démo</span>
+        </button>
+      </section>
+      <p class="hint">Touche les pads ou lance la démo !</p>
+    </main>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
